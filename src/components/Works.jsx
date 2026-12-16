@@ -1,95 +1,42 @@
-import React from "react";
-import Tilt from "react-tilt";
 import { motion } from "framer-motion";
-
 import { styles } from "../styles";
-import { github } from "../assets";
 import { SectionWrapper } from "../hoc";
 import { projects } from "../constants";
-import { fadeIn, textVariant } from "../utils/motion";
+import { textVariant } from "../utils/motion";
 
-const ProjectCard = ({
-  index,
-  name,
-  description,
-  tags,
-  image,
-  source_code_link,
-}) => {
-  return (
-    <motion.div variants={fadeIn("up", "spring", index * 0.3, 0.75)}>
-      <Tilt
-        options={{
-          max: 60,
-          scale: 1,
-          speed: 450,
-        }}
-        className='bg-tertiary p-5 rounded-2xl sm:w-[360px] w-full'
-      >
-        <div className='relative w-full h-[230px]'>
-          <img
-            src={image}
-            alt='project_image'
-            className='w-full h-full object-fit rounded-2xl'
-          />
-
-          <div className='absolute inset-0 flex justify-end m-3 card-img_hover'>
-            <div
-              onClick={() => window.open(source_code_link, "_blank")}
-              className='black-gradient w-10 h-10 rounded-full flex justify-center items-center cursor-pointer'
-            >
-               &gt;
-            </div>
-          </div>
-        </div>
-
-        <div className='mt-5'>
-          <h3 className='text-white font-bold text-[24px]'>{name}</h3>
-          <p className='mt-2 text-secondary text-[14px]'>{description}</p>
-        </div>
-
-        <div className='mt-4 flex flex-wrap gap-2'>
-          {tags.map((tag) => (
-            <p
-              key={`${name}-${tag.name}`}
-              className={`text-[14px] ${tag.color}`}
-            >
-              #{tag.name}
-            </p>
-          ))}
-        </div>
-      </Tilt>
-    </motion.div>
-  );
-};
-
-const Works = () => {
+function Works() {
   return (
     <>
-      <motion.div variants={textVariant(0.4)}>
-        <h2 className={`${styles.sectionHeadText}`}>Projects</h2>
-      </motion.div>
-
-      <div className='w-full flex'>
-        <motion.p
-          variants={fadeIn("", "", 0.1, 0.7)}
-          className='mt-3 text-secondary text-[17px] max-w-3xl leading-[30px]'
-        >
-          Following projects showcases my skills and experience through
-          real-world examples of my work. Each project is briefly described with
-          links to code repositories and live demos in it. It reflects my
-          ability to solve complex problems, work with different technologies,
-          and manage projects effectively.
-        </motion.p>
-      </div>
-
-      <div className='mt-20 flex flex-wrap gap-7'>
-        {projects.map((project, index) => (
-          <ProjectCard key={`project-${index}`} index={index} {...project} />
+      <h2 className={styles.sectionHeadText}>Projects</h2>
+      <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map(({ name, description, tags, image, demo }) => (
+          <motion.article key={name} variants={textVariant()} className="rounded-2xl bg-tertiary">
+            <a
+              href={demo || image}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex h-full flex-col rounded-2xl p-5 transition-transform motion-safe:hover:-translate-y-1"
+              aria-label={`${demo ? "Visit website" : "View screenshot"} for ${name} (opens in a new tab)`}
+            >
+              <img
+                src={image}
+                alt={`${name} website preview`}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[16/10] w-full rounded-xl object-cover object-top"
+              />
+              <h3 className="mt-5 text-xl font-bold">{name}</h3>
+              <p className="mt-2 flex-1 text-sm leading-6 text-[#d2d0e3]">{description}</p>
+              <p className="my-4 text-sm text-secondary">{tags.join(" · ")}</p>
+              <span className="font-medium text-[#bc9bff] group-hover:underline">
+                {demo ? "Visit website" : "View screenshot"} <span aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </motion.article>
         ))}
       </div>
     </>
   );
-};
+}
 
-export default SectionWrapper(Works, "");
+export default SectionWrapper(Works, "projects");

@@ -1,101 +1,70 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-
-import { styles } from "../styles";
+import { useRef, useState } from "react";
 import { navLinks } from "../constants";
-import { menu, close } from "../assets";
+import menu from "../assets/menu.svg";
+import close from "../assets/close.svg";
+import { styles } from "../styles";
 
-const Navbar = () => {
-  const [active, setActive] = useState("");
-  const [toggle, setToggle] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      if (scrollTop > 100) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  function handleKey(event) {
+    if (open && event.key === "Escape") {
+      setOpen(false);
+      trigger.current.focus();
+    }
+  }
 
   return (
     <nav
-      className={`${
-        styles.paddingX
-      } w-full flex items-center py-5 fixed top-0 z-20 ${
-        scrolled ? "bg-primary" : "bg-transparent"
-      }`}
+      aria-label="Main"
+      className="fixed inset-x-0 top-0 z-20 bg-primary/90 backdrop-blur-md"
+      onKeyDown={handleKey}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
     >
-      <div className='w-full flex justify-between items-center max-w-7xl mx-auto'>
-        <Link
-          to='/'
-          className='flex items-center gap-2'
-          onClick={() => {
-            setActive("");
-            window.scrollTo(0, 0);
-          }}
+      <div
+        className={`${styles.paddingX} mx-auto flex h-20 max-w-7xl items-center justify-between`}
+      >
+        <a href="#top" className="flex items-center gap-2 font-bold" onClick={() => setOpen(false)}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 36 36"
+            className="h-9 w-9 shrink-0 rounded bg-brand fill-white"
+          >
+            <path d="M7 4h4.5v11.5h13V4H29v28h-4.5V20h-13v12H7z" />
+          </svg>
+          Hemanta Pathak
+        </a>
+        <button
+          ref={trigger}
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="navigation"
+          className="p-3 md:hidden"
+          onClick={() => setOpen(!open)}
         >
-          <img src="/logo.PNG" alt='logo' className='w-9 h-9 object-contain' />
-          <p className='text-white text-[18px] font-bold cursor-pointer flex '>
-            Hemanta Pathak
-          </p>
-        </Link>
-
-        <ul className='list-none hidden sm:flex flex-row gap-10'>
-          {navLinks.map((nav) => (
-            <li
-              key={nav.id}
-              className={`${
-                active === nav.title ? "text-white" : "text-secondary"
-              } hover:text-white text-[18px] font-medium cursor-pointer`}
-              onClick={() => setActive(nav.title)}
-            >
-              <a href={`#${nav.id}`}>{nav.title}</a>
+          <img src={open ? close : menu} alt="" width="24" height="24" />
+        </button>
+        <ul
+          id="navigation"
+          className={`${open ? "flex" : "hidden"} absolute top-20 inset-x-0 flex-col bg-primary px-6 pb-5 md:static md:flex md:flex-row md:gap-7 md:bg-transparent md:p-0`}
+        >
+          {navLinks.map(({ id, title }) => (
+            <li key={id}>
+              <a
+                className="block py-3 font-medium text-secondary hover:text-white"
+                href={`#${id}`}
+                onClick={() => setOpen(false)}
+              >
+                {title}
+              </a>
             </li>
           ))}
         </ul>
-
-        <div className='sm:hidden flex flex-1 justify-end items-center'>
-          <img
-            src={toggle ? close : menu}
-            alt='menu'
-            className='w-[28px] h-[28px] object-contain'
-            onClick={() => setToggle(!toggle)}
-          />
-
-          <div
-            className={`${
-              !toggle ? "hidden" : "flex"
-            } p-6 black-gradient absolute top-20 right-0 mx-4 my-2 min-w-[140px] z-10 rounded-xl`}
-          >
-            <ul className='list-none flex justify-end items-start flex-1 flex-col gap-4'>
-              {navLinks.map((nav) => (
-                <li
-                  key={nav.id}
-                  className={`font-poppins font-medium cursor-pointer text-[16px] ${
-                    active === nav.title ? "text-white" : "text-secondary"
-                  }`}
-                  onClick={() => {
-                    setToggle(!toggle);
-                    setActive(nav.title);
-                  }}
-                >
-                  <a href={`#${nav.id}`}>{nav.title}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
       </div>
     </nav>
   );
-};
-
-export default Navbar;
+}

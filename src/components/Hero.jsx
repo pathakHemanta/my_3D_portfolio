@@ -1,50 +1,40 @@
-import { motion } from "framer-motion";
-
+import { lazy } from "react";
 import { styles } from "../styles";
-import { ComputersCanvas } from "./canvas";
+import InViewMount from "./InViewMount";
 
-const Hero = () => {
+const ComputersCanvas = lazy(() => import("./canvas/Computers"));
+
+export default function Hero() {
   return (
-    <section className={`relative w-full h-96 mx-auto`}>
+    <section className="bg-hero-pattern bg-cover bg-center">
       <div
-        className={`absolute inset-0 top-[120px]  max-w-7xl mx-auto ${styles.paddingX} flex flex-row items-start gap-5`}
+        className={`${styles.paddingX} mx-auto flex min-h-[92svh] max-w-7xl flex-col justify-center pt-28 sm:pt-32`}
       >
-        <div className='flex flex-col justify-center items-center mt-5'>
-          <div className='w-5 h-5 rounded-full bg-[#915EFF]' />
-          <div className='w-1 sm:h-80 h-40 violet-gradient' />
-        </div>
-
-        <div>
-          <h1 className={`${styles.heroHeadText} text-white`}>
-            Hi, I'm <span className='text-[#915EFF]'>Hemanta</span>
+        <div className="border-l-4 border-[#915eff] pl-5 sm:pl-8">
+          <h1 className="text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">
+            Hi, I’m <span className="text-[#a47aff]">Hemanta</span>
           </h1>
-          <p className={`${styles.heroSubText} mt-2 text-white-100`}>
-            I develop Full-Stack Web applications with appealing front-end and functional backend.
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#dfd9ff] sm:text-2xl">
+            I’m a full-stack software engineer building logistics systems, developer tools and
+            websites.
           </p>
-        </div>
-      </div>
-
-      {/* <ComputersCanvas /> */}
-
-      {/* <div className='absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center'>
-        <a href='#about'>
-          <div className='w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
-            <motion.div
-              animate={{
-                y: [0, 24, 0],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                repeatType: "loop",
-              }}
-              className='w-3 h-3 rounded-full bg-secondary mb-1'
-            />
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold sm:text-base">
+            <a className="rounded-lg bg-brand px-5 py-3 hover:bg-[#6136b6]" href="#projects">
+              View projects
+            </a>
+            <a className="py-2 hover:underline" href="/Hemanta-Pathak-Resume.pdf" download>
+              Download résumé <span aria-hidden="true">↓</span>
+            </a>
           </div>
-        </a>
-      </div> */}
+        </div>
+        <InViewMount
+          className="relative mx-auto aspect-[15/7] w-full max-w-[1050px]"
+          eager
+          poster="/desktop_pc/poster.webp"
+        >
+          {(onReady) => <ComputersCanvas onReady={onReady} />}
+        </InViewMount>
+      </div>
     </section>
   );
-};
-
-export default Hero;
+}

@@ -1,77 +1,41 @@
-# Personal Portfolio Website
+# Hemanta Pathak’s portfolio
 
-Welcome to my personal portfolio website! This website showcases my projects, skills, and interests. It's built using Next.js and Vite, with the magic of Tailwind CSS. Additionally, I've incorporated some awesome packages to enhance the user experience:
+A single-page React portfolio built with Vite, Tailwind CSS, Framer Motion and React Three Fiber. The site includes work history, project previews, a downloadable résumé and optional EmailJS messaging.
 
-- **Framer Motion**: Adding smooth animations and transitions to make the website come to life.
-- **Three.js**: Creating stunning 3D visuals to captivate visitors.
-- **EmailJS/browser**: Enabling a seamless way for users to get in touch with me.
-- **React Tilt**: Adding a cool parallax tilt effect to certain elements.
-- **React Vertical Timeline**: Displaying my journey and accomplishments in a beautiful vertical timeline.
-- **Math**: A package for handling mathematical operations with ease.
-- **React Three Fiber**: A powerful library for creating 3D content with React.
-- **React Three Drei**: Enhancements for React Three Fiber to speed up development.
+## Local development
 
-## Features
+Use Node.js 26.x to match the runtime specified in `package.json` for Vercel deployments.
 
-- Interactive and user-friendly design
-- Engaging animations and 3D elements
-- Easy-to-navigate layout
-- Contact form for seamless communication
-- Showcase of projects and achievements
-- Clean and well-organized codebase
-- Mobile-responsive design
+```sh
+npm ci
+npm run dev
+```
 
-## Installation and Usage
+Open the URL printed by Vite, usually http://localhost:5173. The site works without an environment file.
 
-1. Clone the repository:
+## Contact and sharing
 
-   ```bash
-   git clone https://github.com/your-username/your-portfolio.git
-   ```
+Copy `.env.example` to `.env.local` for local configuration. Set the same values in the hosting provider before building for deployment. All `VITE_` values are public.
 
-2. Install dependencies:
+- Set `VITE_SITE_URL` to the published origin, including `https://`, for an absolute social preview image URL.
+- Set `VITE_APP_EMAILJS_SERVICE_ID`, `VITE_APP_EMAILJS_TEMPLATE_ID` and `VITE_APP_EMAILJS_PUBLIC_KEY` to enable the contact form. If any value is missing, the contact section offers LinkedIn and GitHub links.
+- Set the recipient to a fixed address in the EmailJS template. Use `{{reply_to}}` for replies. Available message fields are `{{from_name}}`, `{{from_email}}`, `{{to_name}}` and `{{message}}`. Templates using `{{to_email}}` must be updated before enabling delivery.
 
-   ```bash
-   cd your-portfolio
-   npm install
-   ```
+## Verification and deployment
 
-3. Start the development server:
+```sh
+npx playwright install chromium
+npm run check
+```
 
-   ```bash
-   npm run dev
-   ```
+With Google Chrome already installed, run `PLAYWRIGHT_CHANNEL=chrome npm run check` to use it. The check runs ESLint, builds the site and runs Playwright tests. The tests use separate builds with dummy settings, serve them on loopback and intercept email requests. They never send email.
 
-   The website will be accessible at `http://localhost:3000`.
+Run `npm run build` to produce `dist/`, then `npm run preview` to check it locally. Deploy the contents of `dist/` at the origin root.
 
-## Dependencies
+## Content and assets
 
-The following packages are used to build this website:
-
-- [Next.js](https://nextjs.org/)
-- [Vite](https://vitejs.dev/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Framer Motion](https://www.framer.com/motion/)
-- [Three.js](https://threejs.org/)
-- [EmailJS/browser](https://www.emailjs.com/)
-- [React Tilt](https://www.npmjs.com/package/react-tilt)
-- [React Vertical Timeline](https://www.npmjs.com/package/react-vertical-timeline)
-- [Math](https://www.npmjs.com/package/math)
-- [React Three Fiber](https://github.com/pmndrs/react-three-fiber)
-- [React Three Drei](https://github.com/pmndrs/drei)
-
-Make sure to have these dependencies installed to run the website successfully.
-
-## Contributions and Issues
-
-I welcome contributions and feedback! If you find any issues or have suggestions for improvements, please feel free to open an issue or submit a pull request.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-Thank you for visiting my personal portfolio website! I hope you enjoy exploring my work and getting to know me better. If you have any questions or would like to collaborate, don't hesitate to reach out through the contact form on the website.
-
-Happy coding! 🚀
+- Edit `src/constants/index.js` for roles, skills, project descriptions and profile links. Projects without a working `demo` URL link to their local screenshot.
+- Replace `public/Hemanta-Pathak-Resume.pdf` when the résumé changes. The PDF and `public/portfolio-preview.png` are static assets.
+- Desktop scenes load in view on screens at least 768 pixels wide with a fine pointer. Smaller screens, coarse pointers, reduced motion, data saver and WebGL failures use static previews.
+- The desktop and planet models use quantized geometry and WebP textures packaged in GLB files. Their previews were rendered from those files. See the [desktop credit](public/desktop_pc/license.txt) and [planet credit](public/planet/license.txt) for authors and licenses.
+- Poppins is served locally through Fontsource under the [SIL Open Font License](public/poppins-license.txt).

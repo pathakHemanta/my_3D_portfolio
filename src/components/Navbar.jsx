@@ -28,7 +28,13 @@ export default function Navbar() {
         className={`${styles.paddingX} mx-auto flex h-20 max-w-7xl items-center justify-between`}
       >
         <a href="#top" className="flex items-center gap-2 font-bold" onClick={() => setOpen(false)}>
-          <img src="/logo.PNG" alt="" width="36" height="36" />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 36 36"
+            className="h-9 w-9 shrink-0 rounded bg-brand fill-white"
+          >
+            <path d="M7 4h4.5v11.5h13V4H29v28h-4.5V20h-13v12H7z" />
+          </svg>
           Hemanta Pathak
         </a>
         <button

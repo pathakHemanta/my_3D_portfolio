@@ -79,7 +79,7 @@ function ContactForm() {
         </label>
         <button
           type="submit"
-          className="rounded-lg bg-[#7041cd] px-6 py-3 font-semibold disabled:opacity-60"
+          className="rounded-lg bg-brand px-6 py-3 font-semibold disabled:opacity-60"
         >
           Send message
         </button>

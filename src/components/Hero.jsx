@@ -19,7 +19,7 @@ export default function Hero() {
             websites.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold sm:text-base">
-            <a className="rounded-lg bg-[#7041cd] px-5 py-3 hover:bg-[#6136b6]" href="#projects">
+            <a className="rounded-lg bg-brand px-5 py-3 hover:bg-[#6136b6]" href="#projects">
               View projects
             </a>
             <a className="py-2 hover:underline" href="/Hemanta-Pathak-Resume.pdf" download>

@@ -4,7 +4,7 @@ A single-page React portfolio built with Vite, Tailwind CSS, Framer Motion and R
 
 ## Local development
 
-Use Node.js 22.13+ on the 22.x line or Node.js 24 or newer.
+Use Node.js 26.x to match the runtime specified in `package.json` for Vercel deployments.
 
 ```sh
 npm ci

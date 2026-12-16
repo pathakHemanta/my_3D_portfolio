@@ -27,3 +27,11 @@ dist-ssr
 
 # vscode
 .vscode
+
+# playwright-cli artifacts
+.playwright-cli/
+
+.env.*
+!.env.example
+playwright-report/
+test-results/

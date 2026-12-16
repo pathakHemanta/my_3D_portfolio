@@ -1,26 +1,33 @@
-import { BrowserRouter } from "react-router-dom";
+import { lazy } from "react";
+import { MotionConfig } from "framer-motion";
 
-import { About, Contact, Experience, Hero, Navbar, Tech, Works, StarsCanvas } from "./components";
+import { About, Contact, Experience, Hero, Navbar, Tech, Works } from "./components";
+import InViewMount from "./components/InViewMount";
 
-const App = () => {
+const StarsCanvas = lazy(() => import("./components/canvas/Stars"));
+
+export default function App() {
   return (
-    <BrowserRouter>
-      <div className='relative z-0 bg-primary'>
-        <div className='bg-hero-pattern bg-cover bg-no-repeat bg-center'>
-          <Navbar />
-          <Hero />
-        </div>
+    <MotionConfig reducedMotion="user">
+      <Navbar />
+      <main id="top">
+        <Hero />
         <About />
         <Experience />
         <Tech />
         <Works />
-        <div className='relative z-0'>
+        <div className="relative isolate">
           <Contact />
-          <StarsCanvas />
+          <InViewMount className="pointer-events-none absolute inset-0 -z-10">
+            {() => <StarsCanvas />}
+          </InViewMount>
         </div>
-      </div>
-    </BrowserRouter>
+      </main>
+      <footer className="px-6 py-8 text-center text-sm text-secondary">
+        3D models under CC BY 4.0 ·{" "}
+        <a href="/desktop_pc/license.txt">Gaming Desktop PC by Yolala1232</a> ·{" "}
+        <a href="/planet/license.txt">Stylized planet by cmzw</a>
+      </footer>
+    </MotionConfig>
   );
 }
-
-export default App;

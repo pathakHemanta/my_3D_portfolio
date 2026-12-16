@@ -1,134 +1,123 @@
-import React, { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { lazy, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-
 import { styles } from "../styles";
-import { EarthCanvas } from "./canvas";
+import { github, linkedin } from "../constants";
 import { SectionWrapper } from "../hoc";
-import { slideIn } from "../utils/motion";
+import InViewMount from "./InViewMount";
 
-const Contact = () => {
-  const formRef = useRef();
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+const EarthCanvas = lazy(() => import("./canvas/Earth"));
+const service = import.meta.env.VITE_APP_EMAILJS_SERVICE_ID?.trim();
+const template = import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID?.trim();
+const publicKey = import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY?.trim();
+const sendingText = "Sending…";
+const canSend = Boolean(service && template && publicKey);
+const inputClass = "mt-2 block w-full rounded-lg bg-tertiary p-4 text-white";
 
-  const [loading, setLoading] = useState(false);
+function ContactForm() {
+  const sending = useRef(false);
+  const [status, setStatus] = useState("");
 
-  const handleChange = (e) => {
-    const { target } = e;
-    const { name, value } = target;
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (sending.current) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const name = fields.get("name").trim();
+    const email = fields.get("email").trim();
+    const message = fields.get("message").trim();
+    if (!name || !email || !message) {
+      setStatus("Please enter your name, email and message.");
+      return;
+    }
 
-    setForm({
-      ...form,
-      [name]: value,
-    });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    emailjs
-      .send(
-        import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+    sending.current = true;
+    setStatus(sendingText);
+    try {
+      // The EmailJS template owns the fixed destination address.
+      await emailjs.send(
+        service,
+        template,
         {
-          from_name: form.name,
-          to_name: "JavaScript Mastery",
-          from_email: form.email,
-          to_email: "sujata@jsmastery.pro",
-          message: form.message,
+          from_name: name,
+          from_email: email,
+          reply_to: email,
+          to_name: "Hemanta Pathak",
+          message,
         },
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
-      )
-      .then(
-        () => {
-          setLoading(false);
-          alert("Thank you. I will get back to you as soon as possible.");
-
-          setForm({
-            name: "",
-            email: "",
-            message: "",
-          });
-        },
-        (error) => {
-          setLoading(false);
-          console.error(error);
-
-          alert("Ahh, something went wrong. Please try again.");
-        }
+        publicKey,
       );
-  };
+      form.reset();
+      setStatus("Thanks for your message. I’ll get back to you soon.");
+    } catch {
+      setStatus("Your message didn’t go through. Please try again or reach me on LinkedIn.");
+    } finally {
+      sending.current = false;
+    }
+  }
 
   return (
-    <div
-      className={`xl:mt-12 flex xl:flex-row flex-col-reverse gap-10 overflow-hidden`}
-    >
-      <motion.div
-        variants={slideIn("left", "tween", 0.1, 1)}
-        className='flex-[0.75] bg-black-100 p-8 rounded-2xl'
-      >
-        <h3 className={styles.sectionHeadText}>Contact</h3>
-
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          className='mt-12 flex flex-col gap-8'
+    <form onSubmit={handleSubmit} className="mt-8">
+      <fieldset disabled={status === sendingText} className="space-y-5">
+        <label className="block">
+          Name
+          <input className={inputClass} name="name" autoComplete="name" maxLength={100} required />
+        </label>
+        <label className="block">
+          Email
+          <input
+            className={inputClass}
+            type="email"
+            name="email"
+            autoComplete="email"
+            maxLength={254}
+            required
+          />
+        </label>
+        <label className="block">
+          Message
+          <textarea className={inputClass} name="message" rows={5} maxLength={3000} required />
+        </label>
+        <button
+          type="submit"
+          className="rounded-lg bg-[#7041cd] px-6 py-3 font-semibold disabled:opacity-60"
         >
-          <label className='flex flex-col'>
-            <span className='text-white font-medium mb-4'>Name</span>
-            <input
-              type='text'
-              name='name'
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Type your name here..."
-              className='bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium'
-            />
-          </label>
-          <label className='flex flex-col'>
-            <span className='text-white font-medium mb-4'>Email</span>
-            <input
-              type='email'
-              name='email'
-              value={form.email}
-              onChange={handleChange}
-              placeholder="Type your email here..."
-              className='bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium'
-            />
-          </label>
-          <label className='flex flex-col'>
-            <span className='text-white font-medium mb-4'>Message</span>
-            <textarea
-              rows={7}
-              name='message'
-              value={form.message}
-              onChange={handleChange}
-              placeholder='Type your comments or messages here...'
-              className='bg-tertiary py-4 px-6 placeholder:text-secondary text-white rounded-lg outline-none border-none font-medium'
-            />
-          </label>
+          Send message
+        </button>
+      </fieldset>
+      <p className="mt-4 text-sm" role="status">
+        {status}
+      </p>
+    </form>
+  );
+}
 
-          <button
-            type='submit'
-            className='bg-tertiary py-3 px-8 rounded-xl outline-none w-fit text-white font-bold shadow-md shadow-primary'
-          >
-            {loading ? "Sending..." : "Send"}
-          </button>
-        </form>
-      </motion.div>
-
-      <motion.div
-        variants={slideIn("right", "tween", 0.2, 1)}
-        className='xl:flex-1 xl:h-auto md:h-[550px] h-[350px]'
+function Contact() {
+  return (
+    <div className="grid items-center gap-6 md:grid-cols-2">
+      <div className="min-w-0 rounded-2xl bg-black-100 p-6 sm:p-9">
+        <h2 className={styles.sectionHeadText}>Contact</h2>
+        <p className="mt-5 leading-7 text-[#d2d0e3]">
+          Have a project in mind or a question about my work? Send me a message on LinkedIn
+          {canSend ? " or use the form below" : ""}.
+        </p>
+        <div className="mt-5 flex gap-6 font-semibold text-[#bc9bff]">
+          <a href={linkedin} className="hover:underline">
+            LinkedIn ↗
+          </a>
+          <a href={github} className="hover:underline">
+            GitHub ↗
+          </a>
+        </div>
+        {canSend && <ContactForm />}
+      </div>
+      <InViewMount
+        className="relative mx-auto aspect-square w-full max-w-[480px]"
+        poster="/planet/poster.webp"
       >
-        <EarthCanvas />
-      </motion.div>
+        {(onReady) => <EarthCanvas onReady={onReady} />}
+      </InViewMount>
     </div>
   );
-};
+}
 
 export default SectionWrapper(Contact, "contact");
